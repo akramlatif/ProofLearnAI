@@ -21,13 +21,11 @@ export function getDb(): ProofLearnDatabase {
   if (memoryCache) return memoryCache;
   ensureDir();
   if (fs.existsSync(DB_FILE)) {
-    try {
-      const raw = fs.readFileSync(DB_FILE, "utf8");
-      memoryCache = JSON.parse(raw) as ProofLearnDatabase;
-      return memoryCache;
-    } catch {
-      // Fall through to reseed if corrupted
-    }
+    // Only a missing database should trigger demo seeding. Preserve unreadable
+    // or malformed files so an instructor can recover the original records.
+    const raw = fs.readFileSync(DB_FILE, "utf8");
+    memoryCache = JSON.parse(raw) as ProofLearnDatabase;
+    return memoryCache;
   }
   const seeded = buildSeedDatabase();
   saveDb(seeded);
@@ -39,10 +37,15 @@ export function getDb(): ProofLearnDatabase {
  */
 export function saveDb(db: ProofLearnDatabase): void {
   ensureDir();
-  memoryCache = db;
   const tmpFile = `${DB_FILE}.tmp`;
-  fs.writeFileSync(tmpFile, JSON.stringify(db, null, 2), "utf8");
-  fs.renameSync(tmpFile, DB_FILE);
+  try {
+    fs.writeFileSync(tmpFile, JSON.stringify(db, null, 2), "utf8");
+    fs.renameSync(tmpFile, DB_FILE);
+    memoryCache = db;
+  } catch (error) {
+    memoryCache = null;
+    throw error;
+  }
 }
 
 /**
