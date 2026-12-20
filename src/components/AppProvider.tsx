@@ -41,6 +41,8 @@ const AppContext = createContext<AppContextValue | null>(null);
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [userId, setUserId] = useState<string>("user-teacher-1");
+  const currentId = React.useRef(userId);
+  const requestVersion = React.useRef(0);
   const [state, setState] = useState<AppStatePayload | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [lang, setLangState] = useState<LanguageCode>("en");
@@ -52,7 +54,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     try {
       const savedUser = localStorage.getItem("pl_user_id");
-      if (savedUser) setUserId(savedUser);
+      if (savedUser) {
+        currentId.current = savedUser;
+        setUserId(savedUser);
+      }
       const savedLang = localStorage.getItem("pl_lang") as LanguageCode | null;
       if (savedLang && ["en", "ur", "roman_ur"].includes(savedLang)) {
         setLangState(savedLang);
@@ -86,29 +91,35 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }, 4200);
   }, []);
 
-  const refreshState = useCallback(async (overrideUserId?: string) => {
-    const targetId = overrideUserId || userId;
+  const refreshState = useCallback(async () => {
+    const targetId = currentId.current;
+    const version = ++requestVersion.current;
     try {
       const res = await fetch(`/api/state?userId=${encodeURIComponent(targetId)}`, {
         cache: "no-store",
       });
       if (!res.ok) throw new Error("Failed to load workspace state");
       const data = (await res.json()) as AppStatePayload;
-      setState(data);
+      if (version === requestVersion.current) setState(data);
     } catch (err) {
+      if (version !== requestVersion.current) return;
       console.error(err);
-      notify("Could not sync with server. Retrying...", "error");
+      notify("Could not load the workspace. Refresh to try again.", "error");
     } finally {
-      setLoading(false);
+      if (version === requestVersion.current) setLoading(false);
     }
-  }, [userId, notify]);
+  }, [notify]);
 
   useEffect(() => {
-    setLoading(true);
-    refreshState(userId);
+    if (userId === currentId.current) void refreshState();
   }, [userId, refreshState]);
 
   const switchUser = useCallback((newUserId: string) => {
+    if (newUserId === currentId.current) return;
+    currentId.current = newUserId;
+    requestVersion.current++;
+    setState(null);
+    setLoading(true);
     setUserId(newUserId);
     try {
       localStorage.setItem("pl_user_id", newUserId);

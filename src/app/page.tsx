@@ -22,7 +22,7 @@ import type { LanguageCode, UserRole } from "@/types/database";
 
 export default function LandingPage() {
   const router = useRouter();
-  const { lang, setLang, t, switchUser, refreshState, notify } = useApp();
+  const { lang, setLang, t, switchUser, notify } = useApp();
   const [showSignup, setShowSignup] = useState(false);
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
@@ -46,7 +46,6 @@ export default function LandingPage() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Signup failed");
       switchUser(data.profile.id);
-      await refreshState();
       notify(`Welcome to ProofLearn, ${data.profile.full_name}!`, "success");
       router.push("/dashboard");
     } catch (err) {
