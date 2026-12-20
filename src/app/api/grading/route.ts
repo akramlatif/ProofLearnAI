@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getDb, saveDb } from "@/lib/db/store";
+import { paperMarks } from "@/lib/paper-marks";
 import { exportMoodleGradebookCsv } from "@/integrations/csv-adapter";
 import { calculateUnderstandingScore } from "@/lib/understanding/calculator";
 
@@ -127,12 +128,14 @@ export async function POST(req: NextRequest) {
   if (body.action === "paper_marks_batch") {
     const quiz = db.quizzes.find((q) => q.id === body.quiz_id);
     if (!quiz) return NextResponse.json({ error: "Quiz not found" }, { status: 404 });
-    const entries: Array<{ student_id: string; score: number }> = Array.isArray(body.entries)
-      ? body.entries
-      : [];
+    const batch = paperMarks(quiz.total_marks).safeParse(body.entries);
+    if (!batch.success) {
+      return NextResponse.json({ error: "Invalid or empty paper marks" }, { status: 400 });
+    }
+    const entries = batch.data;
 
     for (const entry of entries) {
-      const clamped = Math.min(quiz.total_marks, Math.max(0, Number(entry.score || 0)));
+      const clamped = entry.score;
       const existing = db.quiz_attempts.find(
         (a) => a.quiz_id === quiz.id && a.student_id === entry.student_id
       );

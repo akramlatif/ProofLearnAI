@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import { changedMarks, paperMarks } from "@/lib/paper-marks";
 import {
   Sparkles,
   FileDown,
@@ -73,7 +74,7 @@ export default function QuizzesPage() {
 
   // Paper Mode Manual Marks Grid modal
   const [paperGridQuiz, setPaperGridQuiz] = useState<Quiz | null>(null);
-  const [paperScores, setPaperScores] = useState<Record<string, number>>({});
+  const [paperScores, setPaperScores] = useState<Record<string, string>>({});
   const [savingGrid, setSavingGrid] = useState(false);
 
   // Student Practice Quiz state
@@ -224,10 +225,11 @@ export default function QuizzesPage() {
     if (!paperGridQuiz) return;
     setSavingGrid(true);
     try {
-      const entries = Object.entries(paperScores).map(([student_id, score]) => ({
-        student_id,
-        score: Number(score),
-      }));
+      const entries = changedMarks(paperScores);
+      if (!paperMarks(paperGridQuiz.total_marks).safeParse(entries).success) {
+        notify(`Enter at least one mark between 0 and ${paperGridQuiz.total_marks}.`, "error");
+        return;
+      }
       const res = await fetch("/api/grading", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -242,6 +244,8 @@ export default function QuizzesPage() {
       notify(`Saved paper marks for ${entries.length} student(s) with audit trail!`, "success");
       setPaperGridQuiz(null);
       await refreshState();
+    } catch (error) {
+      notify(error instanceof Error ? error.message : "Could not save marks", "error");
     } finally {
       setSavingGrid(false);
     }
@@ -493,12 +497,7 @@ export default function QuizzesPage() {
                           </a>
                           <button
                             onClick={() => {
-                              const init: Record<string, number> = {};
-                              enrolledStudents.forEach((s) => {
-                                const existing = attempts.find((a) => a.student_id === s.id);
-                                init[s.id] = existing?.score ?? 0;
-                              });
-                              setPaperScores(init);
+                              setPaperScores({});
                               setPaperGridQuiz(quiz);
                             }}
                             className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-emerald-300 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 text-xs font-semibold cursor-pointer"
@@ -1012,7 +1011,7 @@ export default function QuizzesPage() {
               <div>
                 <h3 className="font-bold text-base">Paper Mode Manual Marks Grid</h3>
                 <p className="text-xs text-slate-500">
-                  {paperGridQuiz.title} (Max {paperGridQuiz.total_marks} Marks) — Every change is recorded in the Audit Trail.
+                  {paperGridQuiz.title} · Max {paperGridQuiz.total_marks}. Leave blank to keep the existing grade. Enter 0 to award zero.
                 </p>
               </div>
               <button onClick={() => setPaperGridQuiz(null)} className="text-xs text-slate-500">Close</button>
@@ -1030,10 +1029,15 @@ export default function QuizzesPage() {
                       min={0}
                       max={paperGridQuiz.total_marks}
                       step={0.5}
-                      value={paperScores[stu.id] ?? 0}
-                      onChange={(e) =>
-                        setPaperScores((prev) => ({ ...prev, [stu.id]: Number(e.target.value) }))
-                      }
+                      aria-label={`Paper marks for ${stu.full_name}`}
+                      placeholder={String(state.quiz_attempts.find(
+                        (a) => a.quiz_id === paperGridQuiz.id && a.student_id === stu.id
+                      )?.score ?? "—")}
+                      value={paperScores[stu.id] ?? ""}
+                      onChange={(e) => {
+                        const value = e.target.value;
+                        setPaperScores((prev) => ({ ...prev, [stu.id]: value }));
+                      }}
                       className="w-20 rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent px-2 py-1 text-sm font-bold text-center"
                     />
                     <span className="text-xs text-slate-500">/ {paperGridQuiz.total_marks}</span>
