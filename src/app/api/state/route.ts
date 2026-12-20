@@ -17,6 +17,8 @@ export async function GET(req: NextRequest) {
     const myClassroomIds = new Set(
       db.enrollments.filter((e) => e.student_id === currentUser.id).map((e) => e.classroom_id)
     );
+    const materials = db.materials.filter((m) => myClassroomIds.has(m.classroom_id));
+    const materialIds = new Set(materials.map((m) => m.id));
     return NextResponse.json({
       currentUser,
       demoAccounts: {
@@ -30,8 +32,8 @@ export async function GET(req: NextRequest) {
       ),
       classrooms: db.classrooms.filter((c) => myClassroomIds.has(c.id)),
       enrollments: db.enrollments.filter((e) => e.student_id === currentUser.id),
-      materials: db.materials.filter((m) => myClassroomIds.has(m.classroom_id)),
-      material_chunks: db.material_chunks,
+      materials,
+      material_chunks: db.material_chunks.filter((chunk) => materialIds.has(chunk.material_id)),
       submissions: db.submissions.filter((s) => s.student_id === currentUser.id),
       similarity_reports: [], // RLS: Teacher-only!
       question_bank: [],
