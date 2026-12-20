@@ -23,7 +23,7 @@ import type { LanguageCode, UserRole } from "@/types/database";
 export default function LandingPage() {
   const router = useRouter();
   const { lang, setLang, t, switchUser, notify } = useApp();
-  const [showSignup, setShowSignup] = useState(false);
+  const signup = React.useRef<HTMLDialogElement>(null);
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<UserRole>("student");
@@ -59,9 +59,9 @@ export default function LandingPage() {
     <div className="min-h-screen bg-[#faf9f6] dark:bg-[#0d1117] text-stone-900 dark:text-slate-100">
       {/* Quiet Editorial Navbar */}
       <header className="sticky top-0 z-40 border-b border-stone-200/80 dark:border-slate-800 bg-[#faf9f6]/95 dark:bg-[#0d1117]/95 backdrop-blur-md">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+        <div className="max-w-7xl mx-auto px-2 sm:px-6 h-16 flex items-center justify-between gap-1 sm:gap-4">
           <div className="flex items-center gap-2.5">
-            <div className="h-9 w-9 rounded-lg bg-slate-900 dark:bg-white flex items-center justify-center text-emerald-400 dark:text-slate-900">
+            <div className="hidden min-[370px]:flex h-9 w-9 rounded-lg bg-slate-900 dark:bg-white items-center justify-center text-emerald-400 dark:text-slate-900">
               <ShieldCheck className="h-5 w-5 stroke-[2]" />
             </div>
             <div className="flex items-baseline gap-2.5">
@@ -81,7 +81,7 @@ export default function LandingPage() {
                 aria-label="Language"
                 value={lang}
                 onChange={(e) => setLang(e.target.value as LanguageCode)}
-                className="bg-transparent font-medium focus:outline-none cursor-pointer"
+                className="bg-transparent max-sm:w-14 font-medium cursor-pointer"
               >
                 <option value="en" className="text-slate-900">English</option>
                 <option value="ur" className="text-slate-900">اردو (RTL)</option>
@@ -89,14 +89,14 @@ export default function LandingPage() {
               </select>
             </div>
             <button
-              onClick={() => setShowSignup(true)}
-              className="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium px-3.5 py-2 rounded-lg border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-stone-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+              onClick={() => signup.current?.showModal()}
+              className="inline-flex items-center gap-1.5 text-xs font-medium px-3.5 py-2 rounded-lg border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-stone-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
             >
               <UserPlus className="h-3.5 w-3.5" /> Sign Up
             </button>
             <button
               onClick={() => enterDemo("user-teacher-1")}
-              className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 dark:bg-white dark:text-slate-950 text-white transition-colors cursor-pointer"
+              className="hidden md:inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 dark:bg-white dark:text-slate-950 text-white transition-colors cursor-pointer"
             >
               Open Workspace <ArrowRight className="h-4 w-4" />
             </button>
@@ -337,20 +337,20 @@ export default function LandingPage() {
       </footer>
 
       {/* Signup Modal */}
-      {showSignup && (
-        <div className="fixed inset-0 z-50 bg-stone-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+      <dialog ref={signup} aria-labelledby="signup-title" className="m-auto w-[min(28rem,94vw)] max-h-[90dvh] rounded-2xl bg-transparent text-inherit backdrop:bg-slate-950/60 backdrop:backdrop-blur-sm">
           <div className="w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 p-6 shadow-xl space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="font-editorial font-bold text-lg">Create ProofLearn Account</h3>
-              <button onClick={() => setShowSignup(false)} className="text-xs text-stone-500 hover:text-stone-800">
+              <h3 id="signup-title" className="font-editorial font-bold text-lg">Create ProofLearn Account</h3>
+              <button onClick={() => signup.current?.close()} className="text-xs text-stone-500 hover:text-stone-800">
                 Close
               </button>
             </div>
             <form onSubmit={handleSignup} className="space-y-3">
               <div>
-                <label className="block text-xs font-semibold mb-1">Full Name</label>
+                <label htmlFor="fullName" className="block text-xs font-semibold mb-1">Full Name</label>
                 <input
                   required
+                  id="fullName"
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder="e.g., Fatima Noor"
@@ -358,10 +358,11 @@ export default function LandingPage() {
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold mb-1">University Email</label>
+                <label htmlFor="email" className="block text-xs font-semibold mb-1">University Email</label>
                 <input
                   required
                   type="email"
+                  id="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="fatima.noor@nutech.edu.pk"
@@ -369,8 +370,9 @@ export default function LandingPage() {
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold mb-1">Role</label>
+                <label htmlFor="role" className="block text-xs font-semibold mb-1">Role</label>
                 <select
+                  id="role"
                   value={role}
                   onChange={(e) => setRole(e.target.value as UserRole)}
                   className="w-full rounded-lg border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm"
@@ -388,8 +390,7 @@ export default function LandingPage() {
               </button>
             </form>
           </div>
-        </div>
-      )}
+      </dialog>
     </div>
   );
 }

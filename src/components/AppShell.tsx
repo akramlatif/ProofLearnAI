@@ -19,6 +19,7 @@ import {
   Lock,
   UserCheck,
   Type,
+  Menu,
 } from "lucide-react";
 import { useApp } from "./AppProvider";
 import type { LanguageCode } from "@/types/database";
@@ -188,11 +189,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         {/* Top Bar — Clean, Quiet, Uncluttered */}
         <header className="no-print sticky top-0 z-30 h-14 border-b border-stone-200/80 dark:border-slate-800 bg-[#faf9f6]/90 dark:bg-[#0d1117]/90 backdrop-blur-md px-4 md:px-7 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2 min-w-0">
-            <Link href="/" className="md:hidden flex items-center gap-2">
+            <Link href="/" aria-label={t.appName} className="md:hidden flex items-center gap-2">
               <div className="h-8 w-8 rounded-lg bg-slate-900 flex items-center justify-center text-emerald-400">
                 <ShieldCheck className="h-4 w-4" />
               </div>
-              <span className="font-editorial font-bold text-base">{t.appName}</span>
+              <span className="hidden min-[520px]:inline font-editorial font-bold text-base">{t.appName}</span>
             </Link>
             <span className="hidden lg:inline-block text-xs text-stone-500 dark:text-slate-400 truncate">
               {t.humanInLoopNotice}
@@ -208,12 +209,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </button>
 
             <div className="flex items-center gap-1 rounded-lg border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1">
-              <Globe className="h-3.5 w-3.5 text-stone-400" />
+              <Globe className="hidden sm:block h-3.5 w-3.5 text-stone-400" />
               <select
                 aria-label="Language"
                 value={lang}
                 onChange={(e) => setLang(e.target.value as LanguageCode)}
-                className="bg-transparent text-xs font-medium focus:outline-none cursor-pointer"
+                className="max-sm:w-12 bg-transparent text-xs font-medium cursor-pointer"
               >
                 <option value="en" className="text-slate-900">EN</option>
                 <option value="ur" className="text-slate-900">اردو (RTL)</option>
@@ -255,7 +256,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 )}
               </button>
               {showNotifs && (
-                <div className="absolute right-0 mt-2 w-80 sm:w-96 rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xl p-3 z-50">
+                <div className="absolute end-0 mt-2 w-[min(24rem,calc(100vw-2rem))] max-h-[70dvh] overflow-y-auto rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xl p-3 z-50">
                   <div className="flex items-center justify-between pb-2 mb-2 border-b border-stone-200 dark:border-slate-800">
                     <span className="text-xs font-semibold text-stone-500">
                       Notifications ({unreadCount} unread)
@@ -317,25 +318,45 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </div>
 
       {/* Mobile Bottom Navigation */}
-      <nav className="no-print md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-[#11161f]/95 backdrop-blur-md border-t border-stone-200 dark:border-slate-800 px-2 py-1.5 flex items-center justify-around">
-        {navItems.slice(0, 5).map((item) => {
+      <nav aria-label="Mobile workspace" className="no-print md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-[#11161f]/95 backdrop-blur-md border-t border-stone-200 dark:border-slate-800 px-1 pt-1.5 pb-[max(6px,env(safe-area-inset-bottom))] grid grid-cols-5">
+        {navItems.slice(0, 4).map((item) => {
           const Icon = item.icon;
           const active = pathname === item.href;
           return (
             <Link
               key={item.href}
               href={item.href}
-              className={`flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-lg text-[11px] font-medium min-w-[54px] ${
+              aria-current={active ? "page" : undefined}
+              className={`flex flex-col items-center gap-0.5 py-1 rounded-lg text-[11px] font-medium min-w-0 ${
                 active
                   ? "text-stone-950 dark:text-white bg-stone-100 dark:bg-slate-800 font-semibold"
                   : "text-stone-500 dark:text-slate-400"
               }`}
             >
               <Icon className="h-5 w-5 stroke-[1.75]" />
-              <span className="truncate max-w-[64px]">{item.label}</span>
+              <span className="truncate max-w-full">{item.label}</span>
             </Link>
           );
         })}
+        <details key={pathname} className="group" onKeyDown={(e) => {
+          if (e.key === "Escape") {
+            e.currentTarget.open = false;
+            e.currentTarget.querySelector("summary")?.focus();
+          }
+        }}>
+          <summary className="flex flex-col gap-0.5 items-center py-1 text-[11px] font-medium cursor-pointer rounded-lg group-open:bg-emerald-100 group-open:text-emerald-950">
+            <Menu className="size-5" />{lang === "ur" ? "مزید" : lang === "roman_ur" ? "Mazeed" : "More"}
+          </summary>
+          <div className="absolute bottom-full end-2 mb-2 w-56 rounded-2xl border border-stone-200 bg-white p-2 shadow-xl dark:bg-slate-900 dark:border-slate-700">
+            {navItems.slice(4).map(({ href, label, icon: Icon }) => (
+              <Link key={href} href={href} aria-current={pathname === href ? "page" : undefined}
+                onClick={(e) => e.currentTarget.closest("details")?.removeAttribute("open")}
+                className="flex items-center gap-3 rounded-xl p-3 text-sm hover:bg-emerald-50 hover:text-emerald-950 aria-[current=page]:font-bold">
+                <Icon className="size-5" />{label}
+              </Link>
+            ))}
+          </div>
+        </details>
       </nav>
     </div>
   );
