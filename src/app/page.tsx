@@ -2,11 +2,13 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
+import { LearningPreview } from "@/components/LearningPreview";
 import Link from "next/link";
 import {
   ShieldCheck,
   Mic,
-  AlertTriangle,
+  Moon,
+  Sun,
   CheckCircle2,
   BookOpen,
   Smartphone,
@@ -22,7 +24,7 @@ import type { LanguageCode, UserRole } from "@/types/database";
 
 export default function LandingPage() {
   const router = useRouter();
-  const { lang, setLang, t, switchUser, notify } = useApp();
+  const { lang, setLang, t, switchUser, notify, darkMode, toggleDarkMode } = useApp();
   const signup = React.useRef<HTMLDialogElement>(null);
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
@@ -74,7 +76,10 @@ export default function LandingPage() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-1 sm:gap-3">
+            <button aria-label="Toggle dark mode" aria-pressed={darkMode} onClick={toggleDarkMode} className="grid size-8 cursor-pointer place-items-center rounded-full hover:bg-emerald-100 dark:hover:bg-slate-800">
+              {darkMode ? <Sun className="size-4" /> : <Moon className="size-4" />}
+            </button>
             <div className="flex items-center gap-1 rounded-lg border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs">
               <Globe className="h-3.5 w-3.5 text-stone-400" />
               <select
@@ -90,29 +95,29 @@ export default function LandingPage() {
             </div>
             <button
               onClick={() => signup.current?.showModal()}
-              className="inline-flex items-center gap-1.5 text-xs font-medium px-3.5 py-2 rounded-lg border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-stone-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-xs font-medium px-2 sm:px-3.5 py-2 rounded-lg border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-stone-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
             >
-              <UserPlus className="h-3.5 w-3.5" /> Sign Up
+              <UserPlus className="hidden sm:block h-3.5 w-3.5" /> Sign Up
             </button>
             <button
               onClick={() => enterDemo("user-teacher-1")}
               className="hidden md:inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 dark:bg-white dark:text-slate-950 text-white transition-colors cursor-pointer"
             >
-              Open Workspace <ArrowRight className="h-4 w-4" />
+              {lang === "ur" ? "ورک اسپیس" : "Open Workspace"} <ArrowRight className="h-4 w-4" />
             </button>
           </div>
         </div>
       </header>
 
       {/* Editorial Hero */}
-      <section className="py-12 sm:py-20 px-4 sm:px-6">
-        <div className="max-w-7xl mx-auto grid lg:grid-cols-12 gap-12 items-center">
+      <section className="landing-hero py-10 sm:py-16 lg:py-20 px-4 sm:px-6">
+        <div className="max-w-7xl mx-auto grid lg:grid-cols-12 gap-9 lg:gap-14 items-center">
           <div className="lg:col-span-7 space-y-6">
             <p className="text-xs font-semibold uppercase tracking-widest text-emerald-800 dark:text-emerald-400">
-              {t.tagline} · Built for Moodle &amp; Google Classroom
+              <span className="inline-block w-8 h-0.5 bg-emerald-600 align-middle me-3" />{t.tagline}
             </p>
 
-            <h1 className="font-editorial text-4xl sm:text-5xl lg:text-[3.35rem] font-bold tracking-tight leading-[1.1] text-stone-950 dark:text-white">
+            <h1 className="font-editorial text-4xl sm:text-5xl lg:text-[clamp(3.2rem,4.6vw,4.75rem)] text-balance font-bold tracking-tight leading-[1.1] text-stone-950 dark:text-white">
               {t.pitchHeadline}
             </h1>
 
@@ -121,7 +126,7 @@ export default function LandingPage() {
             </p>
 
             {/* Primary Actions */}
-            <div className="flex flex-wrap items-center gap-3 pt-1">
+            <div className="flex flex-wrap items-center gap-3 pt-1 [&>button]:justify-center max-sm:[&>button]:w-full">
               <button
                 onClick={() => enterDemo("user-teacher-1", "/dashboard")}
                 className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:text-slate-950 text-white font-semibold text-sm transition-colors cursor-pointer"
@@ -142,7 +147,7 @@ export default function LandingPage() {
                 className="inline-flex items-center gap-2 px-4 py-3 rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-stone-500 font-medium text-sm transition-colors cursor-pointer"
               >
                 <Smartphone className="h-4 w-4 text-stone-600 dark:text-slate-300" />
-                Try Anti-Cheat Quiz
+                {lang === "ur" ? "کوئز آزمائیں" : lang === "roman_ur" ? "Quiz dekhein" : "Try a quiz"}
               </button>
             </div>
 
@@ -159,105 +164,8 @@ export default function LandingPage() {
             </div>
           </div>
 
-          {/* Right Column: Understated Professor's Understanding Ledger */}
-          <div className="lg:col-span-5">
-            <div className="rounded-2xl border border-stone-200 dark:border-slate-800 bg-white dark:bg-[#161b22] shadow-sm overflow-hidden">
-              <div className="px-5 py-4 border-b border-stone-200/80 dark:border-slate-800 flex items-center justify-between bg-stone-50/70 dark:bg-slate-900/60">
-                <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-stone-500">
-                    Assignment 1 · Zero-Trust Architecture
-                  </p>
-                  <h2 className="font-editorial font-bold text-base text-stone-950 dark:text-white">
-                    Understanding Ledger
-                  </h2>
-                </div>
-                <span className="text-[11px] font-medium px-2.5 py-1 rounded-md border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-stone-600 dark:text-slate-300">
-                  50% Written · 50% Viva
-                </span>
-              </div>
-
-              <div className="divide-y divide-stone-200/80 dark:divide-slate-800">
-                {/* Genuine Student Row */}
-                <div className="p-5 space-y-3">
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <p className="font-semibold text-sm text-stone-950 dark:text-white">Ayesha Siddiqui</p>
-                      <p className="text-xs text-stone-500">F23-CS-001 · Verified understanding</p>
-                    </div>
-                    <div className="text-right">
-                      <span className="text-xl font-bold tabular-nums text-emerald-700 dark:text-emerald-400">89%</span>
-                    </div>
-                  </div>
-                  <div className="space-y-2 text-xs">
-                    <div>
-                      <div className="flex justify-between text-stone-600 dark:text-slate-400 mb-1">
-                        <span>Written Report</span>
-                        <span className="font-semibold tabular-nums text-stone-900 dark:text-white">90%</span>
-                      </div>
-                      <div className="h-1.5 rounded-full bg-stone-100 dark:bg-slate-800 overflow-hidden">
-                        <div className="h-full bg-slate-800 dark:bg-slate-300 rounded-full" style={{ width: "90%" }} />
-                      </div>
-                    </div>
-                    <div>
-                      <div className="flex justify-between text-stone-600 dark:text-slate-400 mb-1">
-                        <span>Personalized Viva</span>
-                        <span className="font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">88%</span>
-                      </div>
-                      <div className="h-1.5 rounded-full bg-stone-100 dark:bg-slate-800 overflow-hidden">
-                        <div className="h-full bg-emerald-600 rounded-full" style={{ width: "88%" }} />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Gap Flagged Row */}
-                <div className="p-5 space-y-3 bg-rose-50/35 dark:bg-rose-950/15">
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <p className="font-semibold text-sm text-stone-950 dark:text-white">Usman Farooq</p>
-                      <p className="text-xs text-rose-700 dark:text-rose-400 font-medium inline-flex items-center gap-1">
-                        <AlertTriangle className="h-3.5 w-3.5" /> 64-pt gap · Check-in suggested
-                      </p>
-                    </div>
-                    <div className="text-right">
-                      <span className="text-xl font-bold tabular-nums text-rose-700 dark:text-rose-400">60%</span>
-                    </div>
-                  </div>
-                  <div className="space-y-2 text-xs">
-                    <div>
-                      <div className="flex justify-between text-stone-600 dark:text-slate-400 mb-1">
-                        <span>Written Report</span>
-                        <span className="font-semibold tabular-nums text-stone-900 dark:text-white">92%</span>
-                      </div>
-                      <div className="h-1.5 rounded-full bg-stone-100 dark:bg-slate-800 overflow-hidden">
-                        <div className="h-full bg-slate-800 dark:bg-slate-300 rounded-full" style={{ width: "92%" }} />
-                      </div>
-                    </div>
-                    <div>
-                      <div className="flex justify-between text-stone-600 dark:text-slate-400 mb-1">
-                        <span>Personalized Viva</span>
-                        <span className="font-semibold tabular-nums text-rose-700 dark:text-rose-400">28%</span>
-                      </div>
-                      <div className="h-1.5 rounded-full bg-stone-100 dark:bg-slate-800 overflow-hidden">
-                        <div className="h-full bg-rose-600 rounded-full" style={{ width: "28%" }} />
-                      </div>
-                    </div>
-                  </div>
-                  <p className="text-xs text-stone-600 dark:text-slate-300 leading-relaxed pt-1">
-                    Could not explain SPIFFE/mTLS or PDP vs. PEP referenced in Paragraph 2. Flagged for a supportive 1-on-1 review rather than an automatic penalty.
-                  </p>
-                </div>
-              </div>
-
-              <div className="px-5 py-3.5 bg-stone-50/70 dark:bg-slate-900/60 border-t border-stone-200/80 dark:border-slate-800">
-                <button
-                  onClick={() => enterDemo("user-teacher-1", "/viva")}
-                  className="w-full py-2 rounded-lg bg-slate-900 hover:bg-slate-800 dark:bg-white dark:text-slate-950 text-white text-xs font-semibold transition-colors cursor-pointer"
-                >
-                  Open Live Viva &amp; Similarity Diff →
-                </button>
-              </div>
-            </div>
+          <div className="lg:col-span-5 min-w-0">
+            <LearningPreview lang={lang} onOpen={() => enterDemo("user-teacher-1", "/viva")} />
           </div>
         </div>
       </section>
@@ -267,10 +175,10 @@ export default function LandingPage() {
         <div className="max-w-7xl mx-auto">
           <div className="max-w-xl mb-10">
             <h2 className="font-editorial text-2xl sm:text-3xl font-bold text-stone-950 dark:text-white">
-              How ProofLearn fits your real classroom
+              From lecture notes to a viva
             </h2>
             <p className="text-sm text-stone-600 dark:text-slate-400 mt-2">
-              Instead of guessing with unreliable AI detectors, verify comprehension directly from each student&apos;s submitted work.
+              Follow a student’s work from the first quiz to the instructor’s review.
             </p>
           </div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -284,8 +192,8 @@ export default function LandingPage() {
               {
                 step: "02",
                 icon: Smartphone,
-                title: "Honest Mobile Anti-Cheat",
-                desc: "One-handed quiz UI with local autosave, 3-second phone notification grace period, and partial marking on tab-switch auto-submit.",
+                title: "Mobile quizzes",
+                desc: "Save answers locally and allow a short grace period for phone notifications.",
               },
               {
                 step: "03",

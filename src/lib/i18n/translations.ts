@@ -33,9 +33,9 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationStrings> = {
   en: {
     appName: "ProofLearn",
     tagline: "Proof of Learning for the AI Era",
-    pitchHeadline: "AI can write the assignment. ProofLearn checks if the student understood it.",
+    pitchHeadline: "Can students explain what they submit?",
     pitchSub:
-      "A mobile-first classroom & assessment layer for Pakistani universities, colleges, and academies — combining grounded AI quizzes, honest tab-switch deterrence, personalized Viva checks, and an Understanding Score.",
+      "Turn lecture notes into quizzes and student submissions into viva questions. Compare written and spoken answers to see who needs a follow-up.",
     tryTeacher: "Try Demo as Teacher",
     tryStudent: "Try Demo as Student",
     navDashboard: "Overview",
